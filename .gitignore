@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+backups/
+generated-icons/
+*.log
+
+# Derived wallpaper assets; rebuild with wallpaper/build/prepare_images.py
+wallpaper/build/out/
