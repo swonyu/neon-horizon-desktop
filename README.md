@@ -1,74 +1,71 @@
-# Neon Horizon — Mac Makeover
+# Neon Horizon · Mac Makeover
 
-For Macs with **M5 Pro and higher chips**: a clean, magenta desktop with a photorealistic sakura park wallpaper, a calmer Dock, a tidier Finder, and optional two-second edge switching between desktops. The animated cyberpunk scene remains an optional alternative.
+Use the Sakura Park wallpaper on its own, preview a dark desktop with a magenta accent, or sort the apps within your Dock groups. Each has its own setup and undo steps. The still wallpaper needs no extra software.
 
 ![Sakura park with cherry blossoms and a winding stone pathway](wallpaper/sakura-park.png)
 
-[Setup guide](docs/SETUP.md) · [Wallpaper design notes](docs/WALLPAPER.md)
+[Setup guide](docs/SETUP.md) · [Animated wallpaper](#animated-wallpaper) · [Undo](#undo) · [Offline checks](#compatibility-and-checks)
 
 ## Use it
 
-1. Copy or unzip the entire `neon-horizon-desktop` folder onto your Mac.
-2. Preview the default **Sakura Park** image with **Start.command → 4**. Follow [the wallpaper steps](docs/SETUP.md#2-set-the-wallpaper) to select `wallpaper/sakura-park.png` in System Settings using **Fill Screen**.
-3. Double-click **Start.command**. Choose **1** to preview, then **2** to apply the complete native preset after reviewing it. The full preset enables seven days of clipboard history and Option Hot Corners. Use the smaller selection below to skip both. The setup tool needs [Python 3](https://www.python.org/downloads/macos/); the wallpaper and manual guide do not.
-4. In **Start.command**, choose **6** to preview a personalized Dock, then **7** to apply it. Screen Sharing stays first after Finder; your own app groups keep their spacing, with usage ordering inside each group.
-5. Follow [Setup](docs/SETUP.md) for the remaining native UI settings and optional desktop controls. Plash is only needed if you choose the animated alternative.
+Keep the whole folder together. Double-click [Start.command](Start.command) and choose one option per run. Wallpaper preview and the manual guide work without Python. The other options need [Python 3](https://www.python.org/downloads/macos/).
 
-The preset offers **39 settings in seven groups**. It saves the original values outside the repository before changing them. It never replaces your Dock app list, moves your existing files, changes key-repeat speed, installs apps, grants permissions, or restarts your Mac.
+| What you want | Preview | Apply | Undo |
+| - | - | - | - |
+| Sakura Park | 4 | [System Settings → Wallpaper](#default-wallpaper-sakura-park) | Pick the previous image |
+| All 39 preferences | 1 | 2 | 3 |
+| Personalized Dock layout | 6 | 7 | 8 |
 
-For a smaller selection, open a terminal in this folder:
+**The full preset enables seven days of clipboard history and Option Hot Corners.** macOS decides which copied items it retains. Options 2 and 7 show the proposed changes and wait for you to type `yes`.
+
+To try just Finder, open Terminal in the repository folder and run the preview as your normal user.
 
 ```sh
-python3 makeover.py plan --groups appearance,dock,finder
-python3 makeover.py apply --groups appearance,dock,finder
+python3 makeover.py plan --groups finder
 ```
 
-The available groups are `appearance`, `dock`, `finder`, `desktop`, `calendar`, `clipboard`, and `corners`; `all` selects every group. With no group argument, the tool uses the first five. The clipboard group enables native seven-day history; macOS controls which copied items it retains.
+Look for **Show Finder path bar**. If the saved value is already true, the preview counts it as a match. Review all nine Finder settings before applying the group.
+
+```sh
+python3 makeover.py apply --groups finder --confirm
+```
+
+Without a group argument, [makeover.py](makeover.py) uses `appearance`, `dock`, `finder`, `desktop` and `calendar`. Combine groups with commas, as in `appearance,dock,finder`. The `all` selection adds `clipboard` and `corners`. See [every preference](preset.json) or choose **5** for the [manual guide](docs/SETUP.md). The preset leaves pinned apps, wallpaper and key repeat alone. It creates the screenshot folder when needed and leaves existing files in place.
 
 ## One Dock layout, your apps
 
-The optional layout tool puts **Screen Sharing immediately after Finder**, at the start of your first app group. Existing small gaps keep your groups separate, so work tools and media apps stay where you expect them. Usage sorting happens **inside each group**: available Spotlight use counts first, then last-used date; pins without counts retain their relative order afterward in that group. Counts are local metadata, not Screen Time minutes or a guaranteed recent-time window.
+The Dock preference group changes size and behavior. The separate [layout tool](dock.py) puts **Screen Sharing** immediately after Finder. It sorts each group by Spotlight use count and breaks ties by last-used date. Pins without counts keep their relative order after the measured apps. The tool reads no Screen Time data.
 
-For a Dock without meaningful groups, the tool sorts once and adds balanced spacing: roughly four apps per group, up to four groups. Later runs preserve those groups. It does not guess app categories or copy the source Mac’s lineup.
+With no existing groups, the tool adds balanced gaps around roughly four apps per group, up to four groups. It removes duplicate paths and redundant gaps, preserves folder stacks and runs only on request. If it cannot find Screen Sharing, it stops without changing the layout.
 
 ```sh
 python3 dock.py plan
 python3 dock.py apply --confirm
-# Optional: consider up to three unpinned, locally installed apps with positive usage counts
+```
+
+Optional discovery can add up to three unpinned apps with positive usage counts from `/Applications` and `~/Applications`. Check the proposed additions before applying.
+
+```sh
 python3 dock.py plan --discover
 python3 dock.py apply --discover --confirm
 ```
 
-It preserves app installations, folder stacks and existing group boundaries, collapses empty gaps and duplicate paths, and saves the original app layout outside the repository. Discovered apps appear in a separate final group; existing groups keep their membership. It runs only when requested: icons do not rearrange in the background. No usage history, personal app list, or backup is shipped with the repo. To refresh the order later, run it again.
+## Default wallpaper (Sakura Park)
 
-```sh
-python3 dock.py backups
-python3 dock.py undo --backup "PASTE_THE_EXACT_DOCK_BACKUP_PATH_HERE"
-```
-
-Undo preserves the entire current app layout if its stored tiles have changed since that run, including metadata changes made by macOS. Relaunch the Dock or log out/in to display a saved layout.
-
-## Default wallpaper: Sakura Park
-
-[Sakura Park](wallpaper/sakura-park.png) is a still, AI-generated image in a photographic style: pale pink cherry blossoms over a winding stone path, with benches and Japanese stone lanterns. It is the original **1558 × 1010 PNG**, without upscaling or recompression. The [generation prompts](wallpaper/sakura-park-prompt.txt) are included for provenance.
-
-Use macOS's native wallpaper picker with **Fill Screen** for proportional, edge-to-edge coverage; some cropping depends on the display. No animation app, Python, or background service is needed for this image. Wallpaper selection is a separate native setup step; applying the preference preset does not replace an existing wallpaper.
+Preview [the original 1558 × 1010 PNG](wallpaper/sakura-park.png). Save your current wallpaper choice, then select the file under **System Settings → Wallpaper → Add Photo → Choose File**. Use **Fill Screen** for proportional coverage. The crop depends on your display. The [generation prompts](wallpaper/sakura-park-prompt.txt) are included.
 
 ## Animated wallpaper
 
-The original **Neon Horizon** cyberpunk scene is optional. Open `wallpaper/index.html` to preview it and follow the [animation setup](docs/SETUP.md#optional-alternative-animated-neon-horizon) if you want it on your desktop. `wallpaper/still.png` remains its matching static background; it is separate from the default sakura image.
+Open [wallpaper/index.html](wallpaper/index.html) locally to see the neon city at dusk. Rain hits the promenade, traffic crosses the bridges and boats move through the sunset's reflection. The scene uses a 1536 × 1024 painting and a 768 × 256 boat sprite. Both are embedded in the page. It runs offline without sound or tracking.
 
-Rain that gusts and obeys aerial perspective, landing across the whole wet promenade and the near river. Traffic on the bridges and two aerial lanes. The sun's reflection crawling on the water. Neon ballast stutter, windows coming on over minutes, distant lightning alongside a seven-minute storm cycle. A near-promenade plane that dollies against the camera for real depth, and a source-derived bloom that makes every light in the painting halate.
+The page pauses when the browser reports it hidden. Reduce Motion keeps the scene still. Add `#calm` to the local address for one-third speed. Battery use is unmeasured. To stop animation on battery, use [Plash](https://sindresorhus.com/plash) and its deactivate-on-battery option.
 
-Everything is embedded in one HTML file. It works offline, has no audio or tracking, respects Reduce Motion, and pauses when the browser reports it hidden. Varied animation periods reduce obvious synchronization; some layers deliberately share timing.
+Follow [the animation setup](docs/SETUP.md#optional-alternative-animated-neon-horizon) for Plash or its optional local host. Plash cannot animate the Lock Screen. Use [the matching still](wallpaper/still.png) there.
 
-Open `index.html#calm` to run every animation at one third speed. Adding or removing the fragment also changes an open page. This changes motion speed; battery savings have not been measured. Use Plash’s deactivate-on-battery option to stop its animation on battery.
+<details>
+<summary>Rebuild the animated scene</summary>
 
-Use [Plash](https://sindresorhus.com/plash) to place it behind your windows. The guide includes its local-file setup and an optional loopback host with login startup. Plash and Hammerspoon are separate projects and are not bundled.
-
-The base painting is **1536 × 1024**; the boat sprite is **768 × 256**. Both ship as WebP, so the file is **~0.75 MB** rather than the 5.0 MB the PNG build cost. The scene fills your screen edge to edge without stretching. Bottom anchoring preserves the boats on ordinary landscape displays; wider screens crop more sky, while portrait screens crop the sides. This is layered animation, not native 4K video. Plash cannot animate the Lock Screen.
-
-To rebuild the wallpaper after editing anything under `wallpaper/build/`:
+Edit [the source files](wallpaper/build) and regenerate the HTML. The reference build uses Python 3.12 with Pillow and NumPy. You only need these packages to prepare the images.
 
 ```sh
 python3 -m venv .venv
@@ -77,42 +74,47 @@ python3 -m venv .venv
 .venv/bin/python tests/build-selfcheck.py
 ```
 
-These are the reference versions checked with Python 3.12; they are optional build dependencies, not requirements for using the wallpaper. Different image-encoder versions can produce different compressed bytes.
+[Image preparation](wallpaper/build/prepare_images.py) stages the encoded files before replacing them individually. The [builder](wallpaper/build/build.py) replaces the HTML after successful assembly. Encoder versions can change the compressed bytes. See the [design notes](docs/WALLPAPER.md) for cropping, image checks and rendering limits.
 
-The first script validates both source images and stages every encoded output before publishing, so source, grading or encoding failures leave previous outputs intact. Publication replaces several files individually; it is not a cross-file crash transaction. The HTML builder validates the prepared asset structure and replaces the page only when assembly succeeds. See [wallpaper design notes](docs/WALLPAPER.md) for the composition and verification limits.
+</details>
 
 ## Undo
 
+If setup stops partway through, list the backups first. Both tools store backups outside the repository under `~/Library/Application Support/Neon Horizon Makeover`. Restore the latest relevant file first. Replace the quoted path with the exact path from the matching list.
+
 ```sh
 python3 makeover.py backups
-python3 makeover.py undo --backup "PASTE_THE_EXACT_BACKUP_PATH_HERE"
+python3 makeover.py undo --backup "PATH_TO_PRESET_BACKUP.json"
 ```
 
-Restore the most recent backup first if you applied several groups separately. Undo changes only values that still match what that run applied, keeping your later edits. It removes keys that were originally absent. Backups and created folders remain available.
+The preset records each value before writing it. Undo restores only values that still match what that run applied. It removes keys that were originally absent and keeps later edits, backups and created folders.
 
-The preset undo covers **preset preferences only**. Restore your previous wallpaper through System Settings > Wallpaper. The personalized Dock layout has its separate undo command above. Plash, its optional login host, manually chosen UI settings, imported profiles, and Hammerspoon have their own removal instructions in [Setup](docs/SETUP.md).
+```sh
+python3 dock.py backups
+python3 dock.py undo --backup "PATH_TO_DOCK_BACKUP.plist"
+```
+
+The Dock layout restores as a whole. If any tile changed, even through a macOS metadata update, undo leaves the current layout alone. Log out and back in when convenient to refresh the display. See [Setup](docs/SETUP.md#6-undo-and-verify) for manual settings, profiles, Plash and Hammerspoon.
 
 ## Compatibility and checks
 
-The target is **any Mac with M5 Pro or a higher-tier/newer Pro, Max, or Ultra chip**, using supported macOS versions. Paths, installed apps and the edge helper’s display ID are detected on the receiving Mac; there is no model-specific or owner-specific configuration. Hardware branding is not a compatibility certification.
+The design targets Macs with an M5 Pro or a higher-tier or newer Pro, Max or Ultra chip. The native preset checks for macOS 26.1 through 27. Some keys are undocumented and compatibility across versions and hardware is unverified. The optional [two-second edge switch](docs/SETUP.md#5-optional-two-second-desktop-edge-switch) requires Hammerspoon and one attached display. Switching desktops with Accessibility permission still needs a live test.
 
-The preset checks for macOS **26.1 through 27**. Compatibility across versions and hardware is unverified. Some preference keys are undocumented. Preview the proposed changes and keep the backup for undo.
-
-The optional edge helper currently supports **one attached display**. Its guard conditions and shortcuts have simulation checks; live Accessibility-controlled desktop switching has not been verified. No installer bypasses macOS permission prompts.
-
-Run the portable checks:
+Run these offline checks from the repository root without changing desktop preferences.
 
 ```sh
-python3 tests/check.py
 python3 tests/dock-selfcheck.py
-# Optional: with Lua 5.4 installed
+python3 tests/build-selfcheck.py
+```
+
+Expect `OK` from the [mocked Dock tests](tests/dock-selfcheck.py). The [wallpaper checks](tests/build-selfcheck.py) compare the rebuilt HTML with the shipped page and report skipped image checks if Pillow or NumPy is missing.
+
+For broader coverage, `python3 tests/check.py` uses a disposable preference domain on macOS and a temporary loopback port for the local host. Node.js enables the simulated browser checks. Use Lua 5.4 or 5.5 to test the optional controls against a simulated Hammerspoon host.
+
+```sh
 (cd tests && lua edge-selfcheck.lua && lua shortcuts-selfcheck.lua)
 ```
 
-Node.js is optional for executing the wallpaper’s small interaction script against a mocked document. The image-grading failure check runs when Pillow and NumPy are installed; missing optional tools are reported as skipped.
-
-The Python check uses a disposable preference domain on macOS, not your real UI settings. The wallpaper host checks use an ephemeral loopback port and do not install a service. It also rebuilds the HTML from its embedded assets and compares it with the shipped page, catching template changes that were not rebuilt.
-
 ## License
 
-[MIT](LICENSE) for this repository's code and included generated artwork. Both wallpapers were created with AI; the cyberpunk artwork was then composed into the optional animated scene. No third-party app binaries or Apple symbol images are distributed. The optional Mac-only icon generator uses system-provided symbols locally. Apple, Plash, and Hammerspoon names identify their respective products; this project is independent.
+The [MIT license](LICENSE) covers the code and included generated artwork. Both wallpapers were created with AI. The cyberpunk artwork was then composed into the animated scene. No third-party app binaries or Apple symbol images are distributed. The optional [icon generator](controls/folder-icons.swift) uses system symbols locally. Apple, Plash and Hammerspoon names identify their respective products. This project is independent.
