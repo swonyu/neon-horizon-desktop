@@ -4,7 +4,6 @@ import base64
 from contextlib import contextmanager, ExitStack, redirect_stdout
 import io
 from collections import Counter
-import hashlib
 from html.parser import HTMLParser
 import importlib.util
 import json
@@ -13,7 +12,6 @@ from pathlib import Path
 import plistlib
 import re
 import shutil
-import socket
 import stat
 import subprocess
 import sys

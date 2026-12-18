@@ -15,13 +15,13 @@ from pathlib import Path
 from urllib.parse import quote, quote_from_bytes, unquote_to_bytes
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import rain_tiles
+import scatter
+import scene
+
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-
-import rain_tiles          # noqa: E402
-import scatter             # noqa: E402
-import scene               # noqa: E402
-
 OUT = HERE / 'out'
 TARGET = HERE.parent / 'index.html'
 

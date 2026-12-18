@@ -104,7 +104,8 @@ def impact_field():
 def river_impacts():
     """14 complete rings on clear water, outside the promenade's moving mask."""
     river = []
-    for (x0, y0, x1, y1), count in zip(WATER_REGIONS[2:], (6, 8)):
+    for index, count in enumerate((6, 8), start=2):
+        x0, y0, x1, y1 = WATER_REGIONS[index]
         # The mask is fully opaque only beyond each region's 5% edge fade.
         sx, sy = (x1 - x0) * .05, (y1 - y0) * .05
         x0, y0, x1, y1 = x0 + sx, y0 + sy, x1 - sx, y1 - sy
@@ -148,7 +149,8 @@ def glints():
     out = []
     layout = ((6, .08, .14, .12), (6, .10, .18, .16),
               (8, .16, .32, .28), (10, .30, .55, .40))
-    for index, ((x0, y0, x1, y1), (count, low, high, gh)) in enumerate(zip(WATER_REGIONS, layout)):
+    for index, (count, low, high, gh) in enumerate(layout):
+        x0, y0, x1, y1 = WATER_REGIONS[index]
         sx, sy = (x1 - x0) * .05, (y1 - y0) * .05
         x0, y0, x1, y1 = x0 + sx, y0 + sy, x1 - sx, y1 - sy
         colours = ('#ffe6cf', '#ffb27f', '#f9becb') if index < 2 else ('#f396dd', '#8ed4ed', '#f9becb')

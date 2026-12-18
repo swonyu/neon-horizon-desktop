@@ -21,7 +21,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import imagelab as il  # noqa: E402
+import imagelab as il
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / 'src'

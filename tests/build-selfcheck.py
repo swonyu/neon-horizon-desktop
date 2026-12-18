@@ -6,14 +6,15 @@ import io
 from pathlib import Path
 import re
 import sys
+from importlib import import_module
 import tempfile
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'wallpaper/build'))
-import build
-import scene
+build = import_module('build')
+scene = import_module('scene')
 
 ASSET_NAMES = ('city.webp', 'boat.webp', 'city-blur.webp')
 STALE_HTML = 'Generated wallpaper differs from wallpaper/index.html; rebuild before shipping'
@@ -70,7 +71,8 @@ def check_assembly():
     assert len(assets) == len(names)
     with tempfile.TemporaryDirectory(prefix='neon-build-check-') as folder:
         directory = Path(folder)
-        for name, data in zip(names, assets):
+        for index, name in enumerate(names):
+            data = assets[index]
             (directory / name).write_bytes(data)
         target = directory / 'index.html'
         with patch.object(build, 'OUT', directory), patch.object(build, 'TARGET', target), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
@@ -172,7 +174,7 @@ def check_grading():
             previous_paths = set(directory.rglob('*'))
             original_save = prepare_images.Image.Image.save
 
-            def save(image, target, *args, **kwargs):
+            def save(image, target, *args, failure=failure, original_save=original_save, **kwargs):
                 if failure == 'late encoding failure' and Path(target).name == 'city-blur.webp':
                     raise OSError('simulated final WebP encoding failure')
                 return original_save(image, target, *args, **kwargs)

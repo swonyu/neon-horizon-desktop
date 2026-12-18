@@ -6,13 +6,14 @@ import math
 from pathlib import Path
 import re
 import sys
+from importlib import import_module
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'wallpaper/build'))
-import build
-import scatter
-import scene
+build = import_module('build')
+scatter = import_module('scatter')
+scene = import_module('scene')
 
 css = re.sub(r'/\*.*?\*/', '', scene.CSS.template, flags=re.S)
 
@@ -72,7 +73,8 @@ def check():
     static = re.fullmatch(r'translate3d\(([-\d.]+)%,\s*([-\d.]+)%,\s*0\)', world['transform'])
     assert static, 'Include the static pose in coverage checks'
     positions.append(static.groups())
-    xs, ys = zip(*[(float(x) / 100, float(y) / 100) for x, y in positions])
+    xs = [float(x) / 100 for x, _ in positions]
+    ys = [float(y) / 100 for _, y in positions]
     assert max(abs(x + .5) for x in xs) <= .003
     # Control points within [0,1] keep interpolation inside the endpoint bounds.
     for values in re.findall(r'cubic-bezier\(([^)]+)\)', drift):
@@ -84,7 +86,7 @@ def check():
 
     for boundary in (height_factor / width_factor, 1.829):
         before, after = size(boundary - 1e-7, 1), size(boundary + 1e-7, 1)
-        assert max(abs(a - b) for a, b in zip(before, after)) < 1e-6, 'Frame jumps across aspect ratios'
+        assert max(abs(a - after[i]) for i, a in enumerate(before)) < 1e-6, 'Frame jumps across aspect ratios'
 
     sail = [(float(x) / 100, float(y) / 100) for x, y in
             re.findall(r'translate\(([-\d.]+)%,\s*([-\d.]+)%\)', block('@keyframes sail'))]
@@ -113,7 +115,7 @@ def check():
             if ratio not in landscape:
                 continue
 
-            def visible(x0, y0, x1, y1, label):
+            def visible(x0, y0, x1, y1, label, *, left=left, top=top, vw=vw, vh=vh, ratio=ratio):
                 assert 0 <= left + x0 <= left + x1 <= vw, f'{label} cropped horizontally at {ratio:g}'
                 assert 0 <= top + y0 <= top + y1 <= vh, f'{label} cropped vertically at {ratio:g}'
 

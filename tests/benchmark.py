@@ -48,7 +48,8 @@ def once(task):
                 page = (ROOT / 'wallpaper/index.html').read_bytes()
                 assets = re.findall(rb'data:image/webp;base64,([A-Za-z0-9+/=]+)', page)
                 assert len(assets) == 3, 'Expected city, boat and surround assets'
-                for name, data in zip(('city.webp', 'boat.webp', 'city-blur.webp'), assets):
+                for index, name in enumerate(('city.webp', 'boat.webp', 'city-blur.webp')):
+                    data = assets[index]
                     (directory / name).write_bytes(base64.b64decode(data, validate=True))
                 build.OUT, build.TARGET = directory, directory / 'index.html'
                 operation = build.main

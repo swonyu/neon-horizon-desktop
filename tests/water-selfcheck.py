@@ -107,7 +107,8 @@ def fixed_source_anchors():
     for function, kind, expected in [(scatter.windows, 'win', WINDOWS), (scatter.lamps, 'lamp', LAMPS)]:
         items = [(cls, style) for cls, style in Markers(function()).items if cls.split()[0] == kind]
         assert len(items) == len(expected), (kind, len(items))
-        for (_, style), (x, y) in zip(items, expected):
+        for i, (_, style) in enumerate(items):
+            x, y = expected[i]
             actual = (value(style, 'left') * 15.36, value(style, 'top') * 10.24)
             assert abs(actual[0] - x) < .1 and abs(actual[1] - y) < .1, (kind, actual, (x, y))
             assert value(style, '--wt' if kind == 'win' else '--lt') > 0
